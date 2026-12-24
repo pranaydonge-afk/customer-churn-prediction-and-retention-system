@@ -85,7 +85,7 @@ python -m venv .venv
 ### 4. Activate the virtual environment (Windows)
 
 ```powershell
-.venv\Scripts\activate
+.\.venv\Scripts\Activate.ps1
 ```
 
 ### 5. Install dependencies
@@ -133,7 +133,7 @@ The project uses a telecom customer churn dataset containing customer demographi
 
 **Pranay Donge**
 
-GitHub: https://github.com/pranaydonge-afk
+GitHub: [https://github.com/pranaydonge-afk](https://github.com/pranaydonge-afk)
 
 ---
 

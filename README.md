@@ -67,12 +67,13 @@ Customer-Churn-Prediction/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/pranaydonge-afk/Customer-Churn-Prediction.git```
+git clone https://github.com/pranaydonge-afk/customer-churn-prediction.git
+```
 
 ### 2. Navigate to the project folder
 
 ```bash
-cd Customer-Churn-Prediction
+cd customer-churn-prediction
 ```
 
 ### 3. Create a virtual environment
@@ -83,7 +84,7 @@ python -m venv .venv
 
 ### 4. Activate the virtual environment (Windows)
 
-```bash
+```powershell
 .venv\Scripts\activate
 ```
 
@@ -91,7 +92,6 @@ python -m venv .venv
 
 ```bash
 pip install -r requirements.txt
-pip install matplotlib seaborn
 ```
 
 ### 6. Run the EDA script
@@ -106,15 +106,17 @@ python EDA.py
 python model_training.py
 ```
 
-### 8. Start the Flask application
+### 8. Run the Flask application
 
 ```bash
 python app.py
 ```
 
-Open your browser and visit:
+Open your browser:
 
-`http://127.0.0.1:5000`
+```text
+http://127.0.0.1:5000
+``````
 
 ## Application Features
 

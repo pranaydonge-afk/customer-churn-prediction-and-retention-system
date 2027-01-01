@@ -1,382 +1,1700 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChurnIQ | Customer Prediction</title>
 
-    <title>Customer Churn Prediction</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+<style>
+:root {
+    --bg:#070d1a;
+    --sidebar:#0a1427;
+    --card:#101e35;
+    --card-light:#132746;
+    --primary:#2588ff;
+    --cyan:#29d9ff;
+    --text:#e8f2ff;
+    --muted:#8296b5;
+    --border:rgba(91,151,255,.15);
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background: #eef2f7;
-            margin: 0;
-            padding: 30px 15px;
-            color: #263238;
-        }
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
 
-        .container {
-            max-width: 1000px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
-        }
+html {
+    scroll-behavior:smooth;
+}
 
-        h1 {
-            text-align: center;
-            color: #174a7e;
-            margin-bottom: 10px;
-        }
+body {
+    font-family:Inter,"Segoe UI",Arial,sans-serif;
+    background:
+        radial-gradient(circle at 75% 5%,#102a50 0,transparent 30%),
+        radial-gradient(circle at 10% 80%,#0a2141 0,transparent 28%),
+        var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
 
-        .subtitle {
-            text-align: center;
-            color: #666;
-            margin-bottom: 30px;
-        }
+a {
+    text-decoration:none;
+    color:inherit;
+}
 
-        h2 {
-            color: #174a7e;
-            border-bottom: 2px solid #e5e7eb;
-            padding-bottom: 10px;
-            margin-top: 30px;
-        }
+.layout {
+    display:flex;
+    min-height:100vh;
+}
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-        }
+/* SIDEBAR */
 
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
+.sidebar {
+    width:245px;
+    background:rgba(8,17,34,.97);
+    color:white;
+    border-right:1px solid var(--border);
+    padding:27px 18px;
+    position:fixed;
+    top:0;
+    bottom:0;
+    left:0;
+    z-index:10;
+}
 
-        input, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 15px;
-            background: white;
-        }
+.logo {
+    font-size:24px;
+    font-weight:800;
+    margin:4px 10px 8px;
+    letter-spacing:-.8px;
+}
 
-        input:focus, select:focus {
-            outline: none;
-            border-color: #1769aa;
-        }
+.logo span {
+    color:var(--cyan);
+}
 
-        button {
-            width: 100%;
-            padding: 15px;
-            margin-top: 30px;
-            background: #1769aa;
-            color: white;
-            border: none;
-            border-radius: 7px;
-            font-size: 17px;
-            font-weight: bold;
-            cursor: pointer;
-        }
+.logo small {
+    display:block;
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:3px;
+    margin-top:5px;
+}
 
-        button:hover {
-            background: #104d80;
-        }
+.nav-label {
+    color:#617692;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:2px;
+    margin:32px 10px 12px;
+}
 
-        .result {
-            margin-top: 25px;
-            padding: 20px;
-            background: #e7f6ec;
-            border-left: 5px solid #239b56;
-            border-radius: 7px;
-        }
+.nav a {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:13px 12px;
+    color:#a9bad2;
+    border-radius:10px;
+    margin:6px 0;
+    font-size:13px;
+    transition:.25s;
+}
 
-        .result h2 {
-            border: none;
-            margin-top: 0;
-            color: #176b3a;
-        }
+.nav a.active,
+.nav a:hover {
+    background:linear-gradient(110deg,#1555a0,#12315a);
+    color:white;
+    box-shadow:0 5px 22px rgba(37,136,255,.12);
+}
 
-        .error {
-            margin-top: 20px;
-            padding: 15px;
-            background: #ffe8e8;
-            color: #b42318;
-            border-radius: 7px;
-        }
+.nav-icon {
+    font-size:17px;
+    width:22px;
+    text-align:center;
+}
 
-        .footer {
-            text-align: center;
-            color: #777;
-            margin-top: 25px;
-            font-size: 13px;
-        }
+.sidebar-bottom {
+    position:absolute;
+    bottom:25px;
+    left:18px;
+    right:18px;
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:15px;
+    border-radius:12px;
+}
 
-        @media(max-width: 650px) {
-            .grid {
-                grid-template-columns: 1fr;
-            }
+.sidebar-bottom strong {
+    font-size:12px;
+}
 
-            .container {
-                padding: 20px;
-            }
-        }
-    </style>
+.sidebar-bottom p {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:7px;
+}
+
+/* MAIN */
+
+.main {
+    margin-left:245px;
+    width:calc(100% - 245px);
+    padding:30px 35px 55px;
+    max-width:1800px;
+}
+
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:30px;
+}
+
+.topbar h1 {
+    font-size:25px;
+    font-weight:750;
+}
+
+.subtitle {
+    color:var(--muted);
+    font-size:13px;
+    margin-top:7px;
+}
+
+.top-actions {
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.status-pill {
+    padding:9px 13px;
+    border:1px solid rgba(41,217,255,.2);
+    background:rgba(41,217,255,.06);
+    color:var(--cyan);
+    border-radius:9px;
+    font-size:11px;
+}
+
+.status-dot {
+    display:inline-block;
+    width:7px;
+    height:7px;
+    background:#2de4a7;
+    border-radius:50%;
+    margin-right:7px;
+    box-shadow:0 0 9px #2de4a7;
+}
+
+.top-link {
+    background:linear-gradient(110deg,#1675e8,#20b9e9);
+    color:white;
+    padding:11px 16px;
+    border-radius:9px;
+    font-size:12px;
+    font-weight:700;
+    transition:.3s;
+}
+
+.top-link:hover {
+    transform:translateY(-3px);
+    box-shadow:0 7px 25px rgba(37,136,255,.35);
+}
+
+/* SECTION */
+
+.section-heading {
+    font-size:16px;
+    font-weight:700;
+    margin-bottom:17px;
+}
+
+.section-description {
+    color:var(--muted);
+    font-size:12px;
+    margin-top:-9px;
+    margin-bottom:20px;
+}
+
+.card {
+    background:linear-gradient(145deg,#11213b,#0c192d);
+    border:1px solid var(--border);
+    border-radius:15px;
+    padding:23px;
+    margin-bottom:23px;
+    box-shadow:0 8px 25px rgba(0,0,0,.12);
+    transition:.3s;
+    animation:fadeUp .6s ease both;
+}
+
+.card:hover {
+    border-color:rgba(41,217,255,.25);
+}
+
+/* KPI */
+
+.kpis {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:16px;
+    margin-bottom:27px;
+}
+
+.kpi {
+    background:linear-gradient(145deg,#132746,#0d1a30);
+    padding:21px;
+    border:1px solid var(--border);
+    border-radius:14px;
+    transition:.3s;
+    animation:fadeUp .7s both;
+}
+
+.kpi:nth-child(2) {
+    animation-delay:.1s;
+}
+
+.kpi:nth-child(3) {
+    animation-delay:.2s;
+}
+
+.kpi:hover {
+    transform:translateY(-5px);
+    border-color:rgba(41,217,255,.4);
+    box-shadow:0 10px 30px rgba(37,136,255,.12);
+}
+
+.kpi-icon {
+    width:39px;
+    height:39px;
+    display:grid;
+    place-items:center;
+    border-radius:11px;
+    margin-bottom:15px;
+    background:rgba(37,136,255,.14);
+    color:var(--cyan);
+    font-size:19px;
+}
+
+.kpi-label {
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:12px;
+}
+
+.kpi-value {
+    font-size:25px;
+    font-weight:750;
+    color:#f0f7ff;
+    overflow-wrap:anywhere;
+}
+
+.kpi-note {
+    color:#62c9ff;
+    font-size:11px;
+    margin-top:12px;
+}
+
+/* FORM */
+
+.form-section {
+    font-size:14px;
+    font-weight:750;
+    margin:28px 0 16px;
+    color:#dceaff;
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.form-section::before {
+    content:"";
+    width:4px;
+    height:17px;
+    border-radius:5px;
+    background:var(--cyan);
+}
+
+.form-grid {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:17px;
+}
+
+.field {
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+}
+
+label {
+    font-size:12px;
+    font-weight:650;
+    color:#b8cbe4;
+    margin-bottom:8px;
+}
+
+input,
+select {
+    padding:12px;
+    border:1px solid #25456e;
+    border-radius:8px;
+    background:#0b1830;
+    font-size:13px;
+    color:#e8f2ff;
+    width:100%;
+    transition:.25s;
+    min-width:0;
+}
+
+input::placeholder {
+    color:#607793;
+}
+
+select option {
+    background:#0b1830;
+    color:#e8f2ff;
+}
+
+input:focus,
+select:focus {
+    outline:none;
+    border-color:var(--cyan);
+    box-shadow:0 0 0 3px rgba(41,217,255,.12);
+}
+
+.submit-btn {
+    width:100%;
+    padding:15px;
+    border:0;
+    border-radius:10px;
+    color:white;
+    background:linear-gradient(100deg,#1675e8,#20b9e9);
+    font-size:14px;
+    font-weight:750;
+    cursor:pointer;
+    margin-top:28px;
+    transition:.3s;
+}
+
+.submit-btn:hover {
+    transform:translateY(-3px);
+    box-shadow:0 8px 28px rgba(37,136,255,.3);
+}
+
+.submit-btn:active {
+    transform:scale(.99);
+}
+
+.form-hint {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:16px;
+    text-align:center;
+}
+
+/* MESSAGES */
+
+.message {
+    padding:14px 16px;
+    border-radius:10px;
+    margin-bottom:17px;
+    font-size:13px;
+    line-height:1.6;
+}
+
+.error {
+    background:rgba(239,68,68,.12);
+    color:#ffaaaa;
+    border:1px solid rgba(239,68,68,.3);
+}
+
+.warning {
+    background:rgba(245,158,11,.10);
+    color:#ffd27a;
+    border:1px solid rgba(245,158,11,.25);
+}
+
+.success {
+    background:rgba(34,197,94,.10);
+    color:#8ceab5;
+    border:1px solid rgba(34,197,94,.25);
+}
+
+/* RESULTS */
+
+.results-grid {
+    display:grid;
+    grid-template-columns:1.1fr .9fr;
+    gap:17px;
+}
+
+.chart-card {
+    min-width:0;
+    background:linear-gradient(145deg,#132746,#0d1a30);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:22px;
+    margin-bottom:18px;
+}
+
+.chart-card h3 {
+    font-size:15px;
+}
+
+.chart-subtitle {
+    color:var(--muted);
+    font-size:12px;
+    margin-top:6px;
+}
+
+.chart-wrap {
+    position:relative;
+    height:245px;
+    margin-top:18px;
+}
+
+/* RISK */
+
+.risk-badge {
+    display:inline-block;
+    padding:7px 13px;
+    border-radius:30px;
+    font-size:12px;
+    font-weight:750;
+}
+
+.risk-High {
+    background:rgba(239,68,68,.15);
+    color:#ff8f9d;
+    border:1px solid rgba(239,68,68,.25);
+}
+
+.risk-Medium {
+    background:rgba(245,158,11,.15);
+    color:#ffd27a;
+    border:1px solid rgba(245,158,11,.25);
+}
+
+.risk-Low {
+    background:rgba(34,197,94,.13);
+    color:#75e5a5;
+    border:1px solid rgba(34,197,94,.25);
+}
+
+.result-message {
+    padding:16px;
+    border-radius:10px;
+    background:rgba(37,136,255,.10);
+    border:1px solid rgba(37,136,255,.2);
+    color:#a8d6ff;
+    font-size:14px;
+    margin-bottom:20px;
+    line-height:1.6;
+}
+
+/* DRIVERS */
+
+.drivers {
+    display:flex;
+    flex-wrap:wrap;
+    gap:9px;
+    margin-top:14px;
+}
+
+.chip {
+    padding:9px 12px;
+    border-radius:8px;
+    background:rgba(37,136,255,.12);
+    border:1px solid rgba(37,136,255,.2);
+    color:#8dc9ff;
+    font-size:12px;
+}
+
+/* RECOMMENDATION */
+
+.recommendation {
+    border:1px solid rgba(41,217,255,.16);
+    background:linear-gradient(110deg,rgba(37,136,255,.10),rgba(41,217,255,.04));
+    border-radius:12px;
+    padding:20px;
+    line-height:1.8;
+    color:#c7d9ef;
+    font-size:13px;
+}
+
+.recommendation p + p {
+    margin-top:12px;
+}
+
+.recommendation strong {
+    color:var(--cyan);
+}
+
+.money-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:13px;
+    margin-top:16px;
+}
+
+.money-box {
+    background:#0b1830;
+    border:1px solid var(--border);
+    padding:18px;
+    border-radius:11px;
+}
+
+.money-box small {
+    display:block;
+    color:var(--muted);
+    margin-bottom:11px;
+    font-size:11px;
+}
+
+.money-box strong {
+    font-size:20px;
+    color:#eaf5ff;
+}
+
+/* FOOTER */
+
+.footer {
+    text-align:center;
+    color:#526b8c;
+    font-size:11px;
+    padding-top:30px;
+}
+
+/* ANIMATIONS */
+
+@keyframes fadeUp {
+    from {
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+    .kpis {
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .form-grid {
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .results-grid {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:760px) {
+    .sidebar {
+        position:static;
+        width:100%;
+        height:auto;
+        padding:15px;
+    }
+
+    .sidebar-bottom {
+        display:none;
+    }
+
+    .logo {
+        margin:5px 8px 15px;
+    }
+
+    .nav-label {
+        display:none;
+    }
+
+    .nav {
+        display:flex;
+        flex-wrap:wrap;
+    }
+
+    .nav a {
+        padding:10px;
+        font-size:12px;
+    }
+
+    .layout {
+        display:block;
+    }
+
+    .main {
+        margin:0;
+        width:100%;
+        padding:20px 15px;
+    }
+
+    .topbar {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .top-actions {
+        flex-wrap:wrap;
+    }
+
+    .kpis {
+        grid-template-columns:1fr 1fr;
+    }
+
+    .form-grid,
+    .money-grid {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:430px) {
+    .kpis {
+        grid-template-columns:1fr;
+    }
+
+    .card {
+        padding:16px;
+    }
+
+    .chart-card {
+        padding:15px;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<div class="container">
+<div class="layout">
 
-    <h1>Customer Churn Prediction</h1>
+<!-- SIDEBAR -->
 
-    <p class="subtitle">
-        Machine Learning Based Customer Retention System
-    </p>
+<aside class="sidebar">
 
-    <form method="POST" action="/">
+    <div class="logo">
+        Churn<span>IQ.</span>
+        <small>RETENTION ANALYTICS</small>
+    </div>
 
-        <h2>1. Customer Information</h2>
+    <div class="nav-label">WORKSPACE</div>
 
-        <div class="grid">
+    <nav class="nav">
 
-            <div>
-                <label>Senior Citizen</label>
-                <select name="SeniorCitizen" required>
-                    <option value="0">No</option>
-                    <option value="1">Yes</option>
-                </select>
+        <a href="{{ url_for('home') }}" class="active">
+            <span class="nav-icon">▦</span>
+            Dashboard
+        </a>
+
+        <a href="#customer-form">
+            <span class="nav-icon">＋</span>
+            New Prediction
+        </a>
+
+        <a href="{{ url_for('queue') }}">
+            <span class="nav-icon">☷</span>
+            Retention Queue
+        </a>
+
+    </nav>
+
+    <div class="nav-label">PROJECT</div>
+
+    <nav class="nav">
+
+        <a href="{{ url_for('analytics') }}">
+            <span class="nav-icon">◫</span>
+            Analytics
+        </a>
+
+        <a href="#recommendation">
+            <span class="nav-icon">✦</span>
+            Retention Plan
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <strong>Retention System</strong>
+        <p>Customer Intelligence Platform</p>
+        <p style="color:#29d9ff;">● Prediction Workspace</p>
+    </div>
+
+</aside>
+
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+    <header class="topbar">
+
+        <div>
+            <h1>Customer Analytics</h1>
+
+            <p class="subtitle">
+                Predict churn. Understand risk. Retain customers.
+            </p>
+        </div>
+
+        <div class="top-actions">
+
+            <div class="status-pill">
+                <span class="status-dot"></span>
+                Prediction System
             </div>
 
-            <div>
-                <label>Gender</label>
-                <select name="gender" required>
-                    <option value="Female">Female</option>
-                    <option value="Male">Male</option>
-                </select>
-            </div>
-
-            <div>
-                <label>Partner</label>
-                <select name="Partner" required>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                </select>
-            </div>
-
-            <div>
-                <label>Dependents</label>
-                <select name="Dependents" required>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                </select>
-            </div>
-
-            <div>
-                <label>Phone Service</label>
-                <select name="PhoneService" required>
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                </select>
-            </div>
-
-            <div>
-                <label>Multiple Lines</label>
-                <select name="MultipleLines" required>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                    <option value="No phone service">No phone service</option>
-                </select>
-            </div>
+            <a class="top-link" href="{{ url_for('queue') }}">
+                View Retention Queue →
+            </a>
 
         </div>
 
-        <h2>2. Internet Services</h2>
+    </header>
 
-        <div class="grid">
 
-            <div>
-                <label>Internet Service</label>
-                <select name="InternetService" required>
-                    <option value="DSL">DSL</option>
-                    <option value="Fiber optic">Fiber optic</option>
-                    <option value="No">No</option>
-                </select>
-            </div>
+    <!-- MESSAGES -->
 
-            <div>
-                <label>Online Security</label>
-                <select name="OnlineSecurity" required>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                    <option value="No internet service">No internet service</option>
-                </select>
-            </div>
-
-            <div>
-                <label>Online Backup</label>
-                <select name="OnlineBackup" required>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                    <option value="No internet service">No internet service</option>
-                </select>
-            </div>
-
-            <div>
-                <label>Device Protection</label>
-                <select name="DeviceProtection" required>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                    <option value="No internet service">No internet service</option>
-                </select>
-            </div>
-
-            <div>
-                <label>Tech Support</label>
-                <select name="TechSupport" required>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                    <option value="No internet service">No internet service</option>
-                </select>
-            </div>
-
-            <div>
-                <label>Streaming TV</label>
-                <select name="StreamingTV" required>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                    <option value="No internet service">No internet service</option>
-                </select>
-            </div>
-
-            <div>
-                <label>Streaming Movies</label>
-                <select name="StreamingMovies" required>
-                    <option value="No">No</option>
-                    <option value="Yes">Yes</option>
-                    <option value="No internet service">No internet service</option>
-                </select>
-            </div>
-
-        </div>
-
-        <h2>3. Contract and Payment Details</h2>
-
-        <div class="grid">
-
-            <div>
-                <label>Contract</label>
-                <select name="Contract" required>
-                    <option value="Month-to-month">Month-to-month</option>
-                    <option value="One year">One year</option>
-                    <option value="Two year">Two year</option>
-                </select>
-            </div>
-
-            <div>
-                <label>Paperless Billing</label>
-                <select name="PaperlessBilling" required>
-                    <option value="Yes">Yes</option>
-                    <option value="No">No</option>
-                </select>
-            </div>
-
-            <div>
-                <label>Payment Method</label>
-                <select name="PaymentMethod" required>
-                    <option value="Electronic check">Electronic check</option>
-                    <option value="Mailed check">Mailed check</option>
-                    <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
-                    <option value="Credit card (automatic)">Credit card (automatic)</option>
-                </select>
-            </div>
-
-        </div>
-
-        <h2>4. Charges and Tenure</h2>
-
-        <div class="grid">
-
-            <div>
-                <label>Tenure (Months)</label>
-                <input
-                    type="number"
-                    name="tenure"
-                    min="1"
-                    max="72"
-                    value="12"
-                    required>
-            </div>
-
-            <div>
-                <label>Monthly Charges</label>
-                <input
-                    type="number"
-                    name="MonthlyCharges"
-                    min="0"
-                    step="0.01"
-                    value="70"
-                    required>
-            </div>
-
-            <div>
-                <label>Total Charges</label>
-                <input
-                    type="number"
-                    name="TotalCharges"
-                    min="0"
-                    step="0.01"
-                    value="840"
-                    required>
-            </div>
-
-        </div>
-
-        <button type="submit">
-            Predict Customer Churn
-        </button>
-
-    </form>
-
-    {% if result %}
-<div class="result-box">
-    <h2>Prediction Result</h2>
-    <h3>{{ result }}</h3>
-
-    {% if probability is not none %}
-        <p>
-            <strong>Estimated Churn Probability:</strong>
-            {{ probability }}%
-        </p>
-    {% endif %}
-</div>
-{% endif %}
-
-{% if error %}
-<div class="error-box">
-    <strong>Error:</strong> {{ error }}
-</div>
-{% endif %}
     {% if error %}
-    <div class="error">
+    <div class="message error">
         <strong>Error:</strong> {{ error }}
     </div>
     {% endif %}
 
+    {% if db_warning %}
+    <div class="message warning">
+        {{ db_warning }}
+    </div>
+    {% endif %}
+
+    {% if event_id %}
+    <div class="message success">
+        Prediction saved successfully. Event ID: #{{ event_id }}
+    </div>
+    {% endif %}
+
+
+    <!-- OVERVIEW -->
+
+    <h2 class="section-heading">Prediction Overview</h2>
+
+    <section class="kpis">
+
+        <div class="kpi">
+
+            <div class="kpi-icon">◉</div>
+
+            <div class="kpi-label">
+                Churn Probability
+            </div>
+
+            <div class="kpi-value">
+
+                {% if probability is not none %}
+                    {{ probability }}%
+                {% else %}
+                    --
+                {% endif %}
+
+            </div>
+
+            <div class="kpi-note">
+                Model prediction
+            </div>
+
+        </div>
+
+
+        <div class="kpi">
+
+            <div class="kpi-icon">✦</div>
+
+            <div class="kpi-label">
+                Customer Risk
+            </div>
+
+            <div class="kpi-value">
+
+                {% if retention_plan %}
+
+                <span class="risk-badge risk-{{ retention_plan.risk_tier }}">
+                    {{ retention_plan.risk_tier }}
+                </span>
+
+                {% else %}
+                    --
+                {% endif %}
+
+            </div>
+
+            <div class="kpi-note">
+                Retention priority
+            </div>
+
+        </div>
+
+
+        <div class="kpi">
+
+            <div class="kpi-icon">₹</div>
+
+            <div class="kpi-label">
+                Expected Monthly Savings
+            </div>
+
+            <div class="kpi-value">
+
+                {% if retention_plan %}
+                    ₹{{ "%.2f"|format(retention_plan.expected_monthly_savings) }}
+                {% else %}
+                    --
+                {% endif %}
+
+            </div>
+
+            <div class="kpi-note">
+                Estimated financial benefit
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- CUSTOMER FORM -->
+
+    <section class="card" id="customer-form">
+
+        <h2 class="section-heading">
+            New Customer Prediction
+        </h2>
+
+        <p class="section-description">
+            Enter customer information to generate a churn prediction
+            and personalized retention recommendation.
+        </p>
+
+        <form method="POST" action="{{ url_for('home') }}">
+
+            <!-- BASIC INFORMATION -->
+
+            <div class="form-section">
+                Basic Information
+            </div>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Customer ID (Optional)</label>
+
+                    <input
+                        name="customer_id"
+                        value="{{ form_values.get('customer_id', '') }}"
+                        placeholder="Enter customer ID">
+                </div>
+
+
+                <div class="field">
+                    <label>Gender</label>
+
+                    <select name="gender" required>
+                        <option value="">Select</option>
+
+                        <option value="Male"
+                        {% if form_values.get('gender') == 'Male' %}selected{% endif %}>
+                            Male
+                        </option>
+
+                        <option value="Female"
+                        {% if form_values.get('gender') == 'Female' %}selected{% endif %}>
+                            Female
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Senior Citizen</label>
+
+                    <select name="SeniorCitizen" required>
+                        <option value="">Select</option>
+
+                        <option value="0"
+                        {% if form_values.get('SeniorCitizen') == '0' %}selected{% endif %}>
+                            No
+                        </option>
+
+                        <option value="1"
+                        {% if form_values.get('SeniorCitizen') == '1' %}selected{% endif %}>
+                            Yes
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Partner</label>
+
+                    <select name="Partner" required>
+                        <option value="">Select</option>
+
+                        <option value="Yes"
+                        {% if form_values.get('Partner') == 'Yes' %}selected{% endif %}>
+                            Yes
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('Partner') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Dependents</label>
+
+                    <select name="Dependents" required>
+                        <option value="">Select</option>
+
+                        <option value="Yes"
+                        {% if form_values.get('Dependents') == 'Yes' %}selected{% endif %}>
+                            Yes
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('Dependents') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Tenure (Months)</label>
+
+                    <input
+                        type="number"
+                        name="tenure"
+                        min="1"
+                        max="72"
+                        required
+                        value="{{ form_values.get('tenure', '') }}"
+                        placeholder="1 to 72">
+                </div>
+
+            </div>
+
+
+            <!-- PHONE AND INTERNET -->
+
+            <div class="form-section">
+                Phone & Internet Services
+            </div>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Phone Service</label>
+
+                    <select name="PhoneService" required>
+                        <option value="">Select</option>
+
+                        <option value="Yes"
+                        {% if form_values.get('PhoneService') == 'Yes' %}selected{% endif %}>
+                            Yes
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('PhoneService') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Multiple Lines</label>
+
+                    <select name="MultipleLines" required>
+                        <option value="">Select</option>
+
+                        <option value="Yes"
+                        {% if form_values.get('MultipleLines') == 'Yes' %}selected{% endif %}>
+                            Yes
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('MultipleLines') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+
+                        <option value="No phone service"
+                        {% if form_values.get('MultipleLines') == 'No phone service' %}selected{% endif %}>
+                            No phone service
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Internet Service</label>
+
+                    <select name="InternetService" required>
+                        <option value="">Select</option>
+
+                        <option value="DSL"
+                        {% if form_values.get('InternetService') == 'DSL' %}selected{% endif %}>
+                            DSL
+                        </option>
+
+                        <option value="Fiber optic"
+                        {% if form_values.get('InternetService') == 'Fiber optic' %}selected{% endif %}>
+                            Fiber optic
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('InternetService') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Online Security</label>
+
+                    <select name="OnlineSecurity" required>
+                        <option value="">Select</option>
+
+                        <option value="Yes"
+                        {% if form_values.get('OnlineSecurity') == 'Yes' %}selected{% endif %}>
+                            Yes
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('OnlineSecurity') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+
+                        <option value="No internet service"
+                        {% if form_values.get('OnlineSecurity') == 'No internet service' %}selected{% endif %}>
+                            No internet service
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Online Backup</label>
+
+                    <select name="OnlineBackup" required>
+                        <option value="">Select</option>
+
+                        <option value="Yes"
+                        {% if form_values.get('OnlineBackup') == 'Yes' %}selected{% endif %}>
+                            Yes
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('OnlineBackup') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+
+                        <option value="No internet service"
+                        {% if form_values.get('OnlineBackup') == 'No internet service' %}selected{% endif %}>
+                            No internet service
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Device Protection</label>
+
+                    <select name="DeviceProtection" required>
+                        <option value="">Select</option>
+
+                        <option value="Yes"
+                        {% if form_values.get('DeviceProtection') == 'Yes' %}selected{% endif %}>
+                            Yes
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('DeviceProtection') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+
+                        <option value="No internet service"
+                        {% if form_values.get('DeviceProtection') == 'No internet service' %}selected{% endif %}>
+                            No internet service
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Tech Support</label>
+
+                    <select name="TechSupport" required>
+                        <option value="">Select</option>
+
+                        <option value="Yes"
+                        {% if form_values.get('TechSupport') == 'Yes' %}selected{% endif %}>
+                            Yes
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('TechSupport') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+
+                        <option value="No internet service"
+                        {% if form_values.get('TechSupport') == 'No internet service' %}selected{% endif %}>
+                            No internet service
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Streaming TV</label>
+
+                    <select name="StreamingTV" required>
+                        <option value="">Select</option>
+
+                        <option value="Yes"
+                        {% if form_values.get('StreamingTV') == 'Yes' %}selected{% endif %}>
+                            Yes
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('StreamingTV') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+
+                        <option value="No internet service"
+                        {% if form_values.get('StreamingTV') == 'No internet service' %}selected{% endif %}>
+                            No internet service
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Streaming Movies</label>
+
+                    <select name="StreamingMovies" required>
+                        <option value="">Select</option>
+
+                        <option value="Yes"
+                        {% if form_values.get('StreamingMovies') == 'Yes' %}selected{% endif %}>
+                            Yes
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('StreamingMovies') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+
+                        <option value="No internet service"
+                        {% if form_values.get('StreamingMovies') == 'No internet service' %}selected{% endif %}>
+                            No internet service
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+
+            <!-- CONTRACT AND BILLING -->
+
+            <div class="form-section">
+                Contract & Billing
+            </div>
+
+            <div class="form-grid">
+
+                <div class="field">
+                    <label>Contract</label>
+
+                    <select name="Contract" required>
+                        <option value="">Select</option>
+
+                        <option value="Month-to-month"
+                        {% if form_values.get('Contract') == 'Month-to-month' %}selected{% endif %}>
+                            Month-to-month
+                        </option>
+
+                        <option value="One year"
+                        {% if form_values.get('Contract') == 'One year' %}selected{% endif %}>
+                            One year
+                        </option>
+
+                        <option value="Two year"
+                        {% if form_values.get('Contract') == 'Two year' %}selected{% endif %}>
+                            Two year
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Paperless Billing</label>
+
+                    <select name="PaperlessBilling" required>
+                        <option value="">Select</option>
+
+                        <option value="Yes"
+                        {% if form_values.get('PaperlessBilling') == 'Yes' %}selected{% endif %}>
+                            Yes
+                        </option>
+
+                        <option value="No"
+                        {% if form_values.get('PaperlessBilling') == 'No' %}selected{% endif %}>
+                            No
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Payment Method</label>
+
+                    <select name="PaymentMethod" required>
+                        <option value="">Select</option>
+
+                        <option value="Bank transfer (automatic)"
+                        {% if form_values.get('PaymentMethod') == 'Bank transfer (automatic)' %}selected{% endif %}>
+                            Bank transfer (automatic)
+                        </option>
+
+                        <option value="Credit card (automatic)"
+                        {% if form_values.get('PaymentMethod') == 'Credit card (automatic)' %}selected{% endif %}>
+                            Credit card (automatic)
+                        </option>
+
+                        <option value="Electronic check"
+                        {% if form_values.get('PaymentMethod') == 'Electronic check' %}selected{% endif %}>
+                            Electronic check
+                        </option>
+
+                        <option value="Mailed check"
+                        {% if form_values.get('PaymentMethod') == 'Mailed check' %}selected{% endif %}>
+                            Mailed check
+                        </option>
+                    </select>
+                </div>
+
+
+                <div class="field">
+                    <label>Monthly Charges</label>
+
+                    <input
+                        type="number"
+                        name="MonthlyCharges"
+                        step="0.01"
+                        min="0"
+                        required
+                        value="{{ form_values.get('MonthlyCharges', '') }}"
+                        placeholder="Monthly charges">
+                </div>
+
+
+                <div class="field">
+                    <label>Total Charges</label>
+
+                    <input
+                        type="number"
+                        name="TotalCharges"
+                        step="0.01"
+                        min="0"
+                        required
+                        value="{{ form_values.get('TotalCharges', '') }}"
+                        placeholder="Total charges">
+                </div>
+
+            </div>
+
+
+            <button class="submit-btn" type="submit">
+                ✦ Analyse Customer & Generate Retention Plan
+            </button>
+
+            <p class="form-hint">
+                Your customer information will be processed by the churn prediction model.
+            </p>
+
+        </form>
+
+    </section>
+
+
+    <!-- PREDICTION ANALYTICS -->
+
+    {% if probability is not none and retention_plan %}
+
+    <section id="results">
+
+        <h2 class="section-heading">
+            Prediction Analytics
+        </h2>
+
+        <div class="card">
+
+            <div class="result-message">
+                {{ result }}
+            </div>
+
+            <div class="results-grid">
+
+                <div class="chart-card">
+
+                    <h3>Churn Probability Analysis</h3>
+
+                    <p class="chart-subtitle">
+                        Predicted probability of churn versus staying
+                    </p>
+
+                    <div class="chart-wrap">
+                        <canvas id="probChart"></canvas>
+                    </div>
+
+                </div>
+
+
+                <div class="chart-card">
+
+                    <h3>Retention Financial Analysis</h3>
+
+                    <p class="chart-subtitle">
+                        Estimated cost compared with expected savings
+                    </p>
+
+                    <div class="chart-wrap">
+                        <canvas id="financeChart"></canvas>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <h3 class="section-heading" style="margin-top:15px;">
+                Primary Churn Drivers
+            </h3>
+
+            <div class="drivers">
+
+                {% for driver in retention_plan.primary_drivers %}
+                    <span class="chip">{{ driver }}</span>
+                {% else %}
+                    <span class="muted">No primary drivers available.</span>
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+
+        <!-- RETENTION RECOMMENDATION -->
+
+        <div class="card" id="recommendation">
+
+            <h2 class="section-heading">
+                Recommended Retention Strategy
+            </h2>
+
+            <div class="recommendation">
+
+                <p>
+                    <strong>Recommended Action:</strong><br>
+                    {{ retention_plan.recommended_action }}
+                </p>
+
+                <p>
+                    <strong>Offer Type:</strong><br>
+                    {{ retention_plan.offer_type }}
+                </p>
+
+                <p>
+                    <strong>Playbook Notes:</strong><br>
+                    {{ retention_plan.playbook_notes }}
+                </p>
+
+            </div>
+
+
+            <div class="money-grid">
+
+                <div class="money-box">
+
+                    <small>Estimated Monthly Cost</small>
+
+                    <strong>
+                        ₹{{ "%.2f"|format(retention_plan.estimated_monthly_cost) }}
+                    </strong>
+
+                </div>
+
+
+                <div class="money-box">
+
+                    <small>Expected Monthly Savings</small>
+
+                    <strong>
+                        ₹{{ "%.2f"|format(retention_plan.expected_monthly_savings) }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
     <div class="footer">
-        Customer Churn Prediction Project | Machine Learning
+        ChurnIQ · Customer Churn Prediction & Retention System
     </div>
 
+</main>
+
 </div>
+
+
+<!-- CHART DATA -->
+
+{% if probability is not none and retention_plan %}
+
+<div
+    id="chartData"
+    data-churn="{{ probability }}"
+    data-cost="{{ retention_plan.estimated_monthly_cost }}"
+    data-savings="{{ retention_plan.expected_monthly_savings }}"
+    hidden>
+</div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const dataElement = document.getElementById("chartData");
+
+    if (!dataElement) {
+        return;
+    }
+
+    if (typeof Chart === "undefined") {
+        console.error("Chart.js could not be loaded.");
+        return;
+    }
+
+    const churnProbability = Number(dataElement.dataset.churn);
+
+    const stayProbability = Math.max(
+        0,
+        100 - churnProbability
+    );
+
+    const estimatedCost = Number(dataElement.dataset.cost);
+
+    const expectedSavings = Number(dataElement.dataset.savings);
+
+
+    // CHART DEFAULTS
+
+    Chart.defaults.color = "#91a7c2";
+
+    Chart.defaults.font.family =
+        "Inter, Segoe UI, sans-serif";
+
+
+    // CHURN PROBABILITY DOUGHNUT CHART
+
+    const probabilityCanvas =
+        document.getElementById("probChart");
+
+    if (probabilityCanvas) {
+
+        new Chart(probabilityCanvas, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: [
+                    "Churn Risk",
+                    "Likely to Stay"
+                ],
+
+                datasets: [{
+
+                    data: [
+                        churnProbability,
+                        stayProbability
+                    ],
+
+                    backgroundColor: [
+                        "#ff6682",
+                        "#2588ff"
+                    ],
+
+                    borderColor: "#101e35",
+
+                    borderWidth: 4,
+
+                    hoverOffset: 9
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: "72%",
+
+                animation: {
+                    duration: 1500,
+                    animateRotate: true
+                },
+
+                plugins: {
+
+                    legend: {
+
+                        position: "bottom",
+
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    // FINANCIAL BAR CHART
+
+    const financeCanvas =
+        document.getElementById("financeChart");
+
+    if (financeCanvas) {
+
+        new Chart(financeCanvas, {
+
+            type: "bar",
+
+            data: {
+
+                labels: [
+                    "Retention Cost",
+                    "Expected Savings"
+                ],
+
+                datasets: [{
+
+                    label: "Amount (₹)",
+
+                    data: [
+                        estimatedCost,
+                        expectedSavings
+                    ],
+
+                    backgroundColor: [
+                        "#ff9c78",
+                        "#29d9a5"
+                    ],
+
+                    borderRadius: 8,
+
+                    barThickness: 42
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                animation: {
+                    duration: 1500,
+                    easing: "easeOutQuart"
+                },
+
+                plugins: {
+
+                    legend: {
+                        display: false
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        grid: {
+                            color: "rgba(130,160,200,.10)"
+                        },
+
+                        ticks: {
+                            callback: value => "₹" + value
+                        }
+
+                    },
+
+                    x: {
+
+                        grid: {
+                            display: false
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+});
+
+</script>
+
+{% endif %}
 
 </body>
 </html>

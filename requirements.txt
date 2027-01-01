@@ -6,3 +6,4 @@ imbalanced-learn==0.14.2
 gunicorn
 matplotlib
 seaborn
+mysql-connector-python

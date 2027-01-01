@@ -1,0 +1,1078 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChurnIQ | Retention Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg:#070d1a;
+    --sidebar:#0a1427;
+    --card:#101e35;
+    --blue:#2588ff;
+    --cyan:#29d9ff;
+    --text:#e8f2ff;
+    --muted:#8296b5;
+    --border:rgba(91,151,255,.15);
+}
+
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body {
+    font-family:Inter,"Segoe UI",sans-serif;
+    background:
+        radial-gradient(circle at 75% 5%,#102a50 0,transparent 30%),
+        radial-gradient(circle at 10% 80%,#0a2141 0,transparent 28%),
+        var(--bg);
+    color:var(--text);
+    min-height:100vh;
+}
+
+a {
+    text-decoration:none;
+    color:inherit;
+}
+
+.dashboard {
+    display:flex;
+    min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width:245px;
+    background:rgba(8,17,34,.97);
+    border-right:1px solid var(--border);
+    padding:28px 18px;
+    position:fixed;
+    inset:0 auto 0 0;
+    z-index:10;
+}
+
+.logo {
+    font-size:24px;
+    font-weight:800;
+    margin-bottom:45px;
+    letter-spacing:-.8px;
+}
+
+.logo span {
+    color:var(--cyan);
+}
+
+.logo small {
+    display:block;
+    font-size:10px;
+    color:var(--muted);
+    letter-spacing:3px;
+    margin-top:5px;
+}
+
+.nav-label {
+    color:#617692;
+    font-size:10px;
+    font-weight:700;
+    letter-spacing:2px;
+    margin:25px 10px 12px;
+}
+
+.nav-item {
+    display:flex;
+    align-items:center;
+    gap:13px;
+    padding:13px 14px;
+    border-radius:11px;
+    margin-bottom:7px;
+    color:var(--muted);
+    font-size:13px;
+    transition:.25s;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    color:white;
+    background:linear-gradient(110deg,#1555a0,#12315a);
+    box-shadow:0 5px 22px rgba(37,136,255,.12);
+}
+
+.nav-item .symbol {
+    font-size:17px;
+}
+
+.sidebar-bottom {
+    position:absolute;
+    bottom:25px;
+    left:18px;
+    right:18px;
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:15px;
+    border-radius:12px;
+}
+
+.sidebar-bottom p {
+    font-size:12px;
+    color:var(--muted);
+    margin-top:6px;
+}
+
+/* MAIN */
+
+.main {
+    width:calc(100% - 245px);
+    margin-left:245px;
+    padding:30px 35px 55px;
+    max-width:1800px;
+}
+
+.topbar {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:35px;
+}
+
+.topbar h1 {
+    font-size:25px;
+    font-weight:750;
+}
+
+.topbar p {
+    color:var(--muted);
+    font-size:13px;
+    margin-top:7px;
+}
+
+.top-actions {
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.live {
+    padding:9px 13px;
+    border:1px solid rgba(41,217,255,.2);
+    background:rgba(41,217,255,.06);
+    color:var(--cyan);
+    border-radius:9px;
+    font-size:11px;
+}
+
+.live-dot {
+    display:inline-block;
+    width:7px;
+    height:7px;
+    background:#2de4a7;
+    border-radius:50%;
+    margin-right:7px;
+    box-shadow:0 0 9px #2de4a7;
+}
+
+.home-btn {
+    background:linear-gradient(110deg,#1675e8,#20b9e9);
+    padding:10px 16px;
+    border-radius:9px;
+    font-size:12px;
+    font-weight:700;
+    transition:.3s;
+}
+
+.home-btn:hover {
+    transform:translateY(-3px);
+    box-shadow:0 7px 25px rgba(37,136,255,.35);
+}
+
+/* ERROR */
+
+.alert-err {
+    padding:14px;
+    background:rgba(239,68,68,.12);
+    border:1px solid rgba(239,68,68,.4);
+    border-radius:12px;
+    color:#ffaaaa;
+    margin-bottom:22px;
+}
+
+/* KPI */
+
+.section-heading {
+    font-size:16px;
+    margin-bottom:18px;
+}
+
+.kpi-grid {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:17px;
+    margin-bottom:30px;
+}
+
+.kpi-card {
+    background:linear-gradient(145deg,#132746,#0d1a30);
+    border:1px solid var(--border);
+    padding:22px;
+    border-radius:16px;
+    position:relative;
+    overflow:hidden;
+    transition:.3s;
+    animation:slideUp .7s both;
+}
+
+.kpi-card:nth-child(2) {animation-delay:.1s;}
+.kpi-card:nth-child(3) {animation-delay:.2s;}
+.kpi-card:nth-child(4) {animation-delay:.3s;}
+
+.kpi-card:hover {
+    transform:translateY(-6px);
+    border-color:rgba(41,217,255,.45);
+    box-shadow:0 10px 35px rgba(20,120,255,.13);
+}
+
+.kpi-card::after {
+    content:"";
+    position:absolute;
+    width:110px;
+    height:110px;
+    right:-45px;
+    top:-45px;
+    background:rgba(37,136,255,.13);
+    border-radius:50%;
+    filter:blur(5px);
+}
+
+.kpi-top {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.kpi-icon {
+    width:40px;
+    height:40px;
+    display:grid;
+    place-items:center;
+    background:rgba(37,136,255,.14);
+    border-radius:11px;
+    color:var(--cyan);
+    font-size:20px;
+}
+
+.kpi-card h3 {
+    font-size:27px;
+    margin:17px 0 5px;
+    font-weight:750;
+    letter-spacing:-.5px;
+}
+
+.kpi-card p {
+    color:var(--muted);
+    font-size:12px;
+}
+
+.kpi-card .sub {
+    color:#62c9ff;
+    font-size:11px;
+    margin-top:14px;
+}
+
+/* CHARTS */
+
+.chart-grid {
+    display:grid;
+    grid-template-columns:1fr 1.5fr;
+    gap:18px;
+    margin-bottom:32px;
+}
+
+.panel {
+    background:linear-gradient(145deg,#11213b,#0c192d);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:22px;
+    min-width:0;
+    animation:fadeIn .9s ease both;
+}
+
+.panel-title {
+    font-size:15px;
+    font-weight:700;
+}
+
+.panel-subtitle {
+    color:var(--muted);
+    font-size:11px;
+    margin-top:6px;
+}
+
+.chart-box {
+    height:235px;
+    margin-top:20px;
+    position:relative;
+}
+
+/* TABLE */
+
+.queue-header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:17px;
+    gap:12px;
+}
+
+.queue-header p {
+    color:var(--muted);
+    font-size:12px;
+    margin-top:5px;
+}
+
+.queue-count {
+    padding:8px 12px;
+    border-radius:8px;
+    background:rgba(37,136,255,.12);
+    color:#71b9ff;
+    font-size:11px;
+}
+
+.table-wrap {
+    overflow-x:auto;
+    border-radius:13px;
+    border:1px solid var(--border);
+}
+
+table {
+    width:100%;
+    border-collapse:collapse;
+    min-width:1100px;
+}
+
+th {
+    background:#142743;
+    color:#8da7c8;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:.8px;
+    padding:15px 12px;
+    text-align:left;
+}
+
+td {
+    padding:15px 12px;
+    border-bottom:1px solid rgba(91,151,255,.1);
+    font-size:12px;
+    color:#c8d8ec;
+    vertical-align:middle;
+}
+
+tbody tr {
+    transition:.2s;
+}
+
+tbody tr:hover {
+    background:rgba(37,136,255,.07);
+}
+
+.customer-id {
+    color:#69baff;
+    font-weight:700;
+}
+
+.badge {
+    padding:5px 9px;
+    border-radius:7px;
+    font-size:10px;
+    font-weight:750;
+    display:inline-block;
+}
+
+.badge.High {
+    color:#ff8f9d;
+    background:rgba(239,68,68,.13);
+    border:1px solid rgba(239,68,68,.22);
+}
+
+.badge.Medium {
+    color:#ffd27a;
+    background:rgba(245,158,11,.13);
+    border:1px solid rgba(245,158,11,.22);
+}
+
+.probability {
+    color:#62c9ff;
+    font-weight:700;
+}
+
+.priority {
+    color:#8fc6ff;
+    font-weight:700;
+}
+
+.driver {
+    max-width:170px;
+    color:#91a7c2;
+    line-height:1.5;
+}
+
+.offer {
+    color:#70d9cf;
+}
+
+/* OUTCOME FORM */
+
+.inline-form {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:6px;
+    min-width:350px;
+}
+
+.inline-form input,
+.inline-form select {
+    background:#0b1830;
+    color:#dceaff;
+    border:1px solid #25456e;
+    padding:8px 7px;
+    border-radius:7px;
+    outline:none;
+    font-size:10px;
+    max-width:120px;
+}
+
+.inline-form input {
+    width:76px;
+}
+
+.inline-form input:focus,
+.inline-form select:focus {
+    border-color:var(--cyan);
+}
+
+.save-btn {
+    border:none;
+    background:linear-gradient(110deg,#1379e8,#20bce9);
+    color:white;
+    padding:8px 13px;
+    border-radius:7px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.25s;
+    font-size:11px;
+}
+
+.save-btn:hover {
+    transform:translateY(-2px);
+    box-shadow:0 4px 15px rgba(37,136,255,.4);
+}
+
+.empty {
+    text-align:center;
+    padding:40px !important;
+    color:var(--muted);
+}
+
+/* FOOTER */
+
+.footer {
+    text-align:center;
+    color:#526b8c;
+    font-size:11px;
+    padding-top:30px;
+}
+
+/* ANIMATIONS */
+
+@keyframes slideUp {
+    from {
+        opacity:0;
+        transform:translateY(25px);
+    }
+    to {
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {opacity:0;}
+    to {opacity:1;}
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+    .kpi-grid {
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .chart-grid {
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:760px) {
+    .sidebar {
+        display:none;
+    }
+
+    .main {
+        margin-left:0;
+        width:100%;
+        padding:22px 15px;
+    }
+
+    .topbar {
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .kpi-grid {
+        grid-template-columns:1fr 1fr;
+        gap:10px;
+    }
+
+    .kpi-card {
+        padding:15px;
+    }
+
+    .kpi-card h3 {
+        font-size:22px;
+    }
+}
+
+@media(max-width:430px) {
+    .kpi-grid {
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+    <div class="logo">
+        Churn<span>IQ.</span>
+        <small>RETENTION ANALYTICS</small>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <a href="/queue" class="nav-item active">
+        <span class="symbol">▦</span>
+        Dashboard
+    </a>
+
+    <a href="/" class="nav-item">
+        <span class="symbol">◎</span>
+        Churn Prediction
+    </a>
+
+    <a href="/analytics" class="nav-item">
+        <span class="symbol">◫</span>
+        Analytics
+    </a>
+
+    <div class="sidebar-bottom">
+        <strong style="font-size:12px;">Retention System</strong>
+        <p>Customer Intelligence Platform</p>
+        <p style="color:#29d9ff;">● System interface</p>
+    </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<main class="main">
+
+    <header class="topbar">
+
+        <div>
+            <h1>Retention Dashboard</h1>
+            <p>Monitor customer risk and manage retention activities.</p>
+        </div>
+
+        <div class="top-actions">
+            <div class="live">
+                <span class="live-dot"></span>
+                Dashboard
+            </div>
+
+            <a href="/" class="home-btn">
+                + New Prediction
+            </a>
+        </div>
+
+    </header>
+
+    {% if db_error %}
+    <div class="alert-err">
+        {{ db_error }}
+    </div>
+    {% endif %}
+
+    {# Calculate dashboard statistics from the rows supplied by Flask. #}
+    {% set ns = namespace(
+        total=rows|length,
+        high=0,
+        medium=0,
+        revenue=0.0,
+        high_revenue=0.0,
+        medium_revenue=0.0
+    ) %}
+
+    {% for r in rows %}
+        {% set risk_amount = (r.churn_prob|float) * (r.monthly_charges|float) %}
+
+        {% if r.risk_tier == 'High' %}
+            {% set ns.high = ns.high + 1 %}
+            {% set ns.high_revenue = ns.high_revenue + risk_amount %}
+        {% elif r.risk_tier == 'Medium' %}
+            {% set ns.medium = ns.medium + 1 %}
+            {% set ns.medium_revenue = ns.medium_revenue + risk_amount %}
+        {% endif %}
+
+        {% set ns.revenue = ns.revenue + risk_amount %}
+    {% endfor %}
+
+    <!-- KPI CARDS -->
+
+    <h2 class="section-heading">Overview</h2>
+
+    <section class="kpi-grid">
+
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <p>Active Queue</p>
+                <div class="kpi-icon">♙</div>
+            </div>
+
+            <h3 class="counter" data-value="{{ ns.total }}">0</h3>
+            <p>Customers awaiting contact</p>
+            <div class="sub">High + Medium risk</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <p>High Risk</p>
+                <div class="kpi-icon">⚠</div>
+            </div>
+
+            <h3 class="counter" data-value="{{ ns.high }}">0</h3>
+            <p>Priority customers</p>
+            <div class="sub">Immediate attention</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <p>Medium Risk</p>
+                <div class="kpi-icon">◈</div>
+            </div>
+
+            <h3 class="counter" data-value="{{ ns.medium }}">0</h3>
+            <p>Customers needing follow-up</p>
+            <div class="sub">Retention opportunities</div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <p>Revenue At Risk</p>
+                <div class="kpi-icon">₹</div>
+            </div>
+
+            <h3>
+                ₹<span class="counter"
+                    data-value="{{ '%.2f'|format(ns.revenue) }}"
+                    data-decimals="2">0</span>
+            </h3>
+
+            <p>Expected monthly revenue exposure</p>
+            <div class="sub">Probability-weighted estimate</div>
+        </div>
+
+    </section>
+
+    <!-- CHARTS -->
+
+    <section class="chart-grid">
+
+        <div class="panel">
+
+            <h3 class="panel-title">
+                Customer Risk Distribution
+            </h3>
+
+            <p class="panel-subtitle">
+                Active customers by risk category
+            </p>
+
+            <div class="chart-box">
+                <canvas id="riskChart"></canvas>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h3 class="panel-title">
+                Revenue at Risk
+            </h3>
+
+            <p class="panel-subtitle">
+                Estimated monthly revenue exposure by risk tier
+            </p>
+
+            <div class="chart-box">
+                <canvas id="revenueChart"></canvas>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- CUSTOMER QUEUE -->
+
+    <section class="panel">
+
+        <div class="queue-header">
+
+            <div>
+                <h3 class="panel-title">
+                    Customer Retention Queue
+                </h3>
+
+                <p>
+                    Prioritized customers waiting for retention contact
+                </p>
+            </div>
+
+            <div class="queue-count">
+                {{ rows|length }} Customers
+            </div>
+
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Event ID</th>
+                        <th>Customer ID</th>
+                        <th>Risk Tier</th>
+                        <th>Churn Prob.</th>
+                        <th>Monthly Charges</th>
+                        <th>Priority Score</th>
+                        <th>Churn Drivers</th>
+                        <th>Recommended Offer</th>
+                        <th>Record Outcome</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for r in rows %}
+
+                    <tr>
+
+                        <td>#{{ r.event_id }}</td>
+
+                        <td class="customer-id">
+                            {{ r.customer_id or "-" }}
+                        </td>
+
+                        <td>
+                            <span class="badge {{ r.risk_tier }}">
+                                {{ r.risk_tier }}
+                            </span>
+                        </td>
+
+                        <td class="probability">
+                            {{ (r.churn_prob * 100)|round(1) }}%
+                        </td>
+
+                        <td>
+                            ₹{{ "%.2f"|format(r.monthly_charges or 0) }}
+                        </td>
+
+                        <td class="priority">
+                            {{ "%.2f"|format(r.priority_score or 0) }}
+                        </td>
+
+                        <td class="driver">
+                            {{ r.primary_drivers or "-" }}
+                        </td>
+
+                        <td class="offer">
+                            {{ r.offer_type or "-" }}
+                        </td>
+
+                        <td>
+
+                            <form
+                                class="inline-form"
+                                method="POST"
+                                action="{{ url_for('log_outcome_route', event_id=r.event_id) }}"
+                            >
+
+                                <input
+                                    type="text"
+                                    name="agent_name"
+                                    placeholder="Agent"
+                                    maxlength="100"
+                                    aria-label="Agent name"
+                                >
+
+                                <select name="channel">
+                                    <option value="Call">Call</option>
+                                    <option value="Email">Email</option>
+                                    <option value="SMS">SMS</option>
+                                    <option value="In-App">In-App</option>
+                                </select>
+
+                                <select name="outcome_status">
+                                    <option value="Saved">Saved</option>
+                                    <option value="Churned">Churned</option>
+                                    <option value="No Answer">No Answer</option>
+                                    <option value="Pending">Pending</option>
+                                </select>
+
+                                <select name="offer_accepted">
+                                    <option value="0">Declined</option>
+                                    <option value="1">Accepted</option>
+                                </select>
+
+                                <select name="retained_90d">
+                                    <option value="">90d: Unknown</option>
+                                    <option value="1">Retained</option>
+                                    <option value="0">Churned</option>
+                                </select>
+
+                                <button class="save-btn" type="submit">
+                                    Save
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="9" class="empty">
+
+                            <div style="font-size:30px;margin-bottom:10px;">
+                                ◇
+                            </div>
+
+                            <strong>No customers in the queue</strong>
+
+                            <p style="margin-top:8px;">
+                                New High and Medium risk predictions will appear here.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <div class="footer">
+        ChurnIQ · Customer Churn Prediction & Retention System
+    </div>
+
+</main>
+</div>
+
+<!-- CHART DATA -->
+
+<div
+    id="dashboardData"
+    data-high="{{ ns.high }}"
+    data-medium="{{ ns.medium }}"
+    data-high-revenue="{{ ns.high_revenue }}"
+    data-medium-revenue="{{ ns.medium_revenue }}"
+    hidden>
+</div>
+
+<!-- ANIMATIONS AND CHARTS -->
+
+<script>
+
+// Animated KPI numbers
+document.querySelectorAll(".counter").forEach(element => {
+
+    const target = Number(element.dataset.value || 0);
+    const decimals = Number(element.dataset.decimals || 0);
+    const duration = 1200;
+    const start = performance.now();
+
+    function animate(now) {
+
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = target * eased;
+
+        element.textContent = current.toLocaleString("en-IN", {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        });
+
+        if (progress < 1) {
+            requestAnimationFrame(animate);
+        }
+    }
+
+    requestAnimationFrame(animate);
+
+});
+
+// Dashboard data
+const dashboardData = document.getElementById("dashboardData");
+
+const highCount = Number(dashboardData.dataset.high || 0);
+const mediumCount = Number(dashboardData.dataset.medium || 0);
+
+const highRevenue = Number(dashboardData.dataset.highRevenue || 0);
+const mediumRevenue = Number(dashboardData.dataset.mediumRevenue || 0);
+
+// Chart defaults
+Chart.defaults.color = "#91a7c2";
+Chart.defaults.font.family = "Inter, Segoe UI, sans-serif";
+
+// Risk doughnut chart
+new Chart(document.getElementById("riskChart"), {
+
+    type: "doughnut",
+
+    data: {
+        labels: ["High Risk", "Medium Risk"],
+
+        datasets: [{
+            data: [highCount, mediumCount],
+
+            backgroundColor: [
+                "#ff5575",
+                "#2588ff"
+            ],
+
+            borderColor: "#101e35",
+            borderWidth: 5,
+            hoverOffset: 12
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        animation: {
+            animateRotate: true,
+            duration: 1600,
+            easing: "easeOutQuart"
+        },
+
+        cutout: "72%",
+
+        plugins: {
+            legend: {
+                position: "bottom",
+                labels: {
+                    usePointStyle: true,
+                    padding: 20
+                }
+            }
+        }
+    }
+
+});
+
+// Revenue at risk chart
+new Chart(document.getElementById("revenueChart"), {
+
+    type: "bar",
+
+    data: {
+        labels: ["High Risk", "Medium Risk"],
+
+        datasets: [{
+            label: "Expected monthly revenue at risk",
+
+            data: [highRevenue, mediumRevenue],
+
+            backgroundColor: [
+                "#2588ff",
+                "#29d9ff"
+            ],
+
+            borderRadius: 7,
+            maxBarThickness: 75
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        animation: {
+            duration: 1500,
+            easing: "easeOutQuart"
+        },
+
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+
+        scales: {
+            x: {
+                grid: {
+                    display: false
+                }
+            },
+
+            y: {
+                beginAtZero: true,
+
+                ticks: {
+                    callback: value => "₹" + value
+                },
+
+                grid: {
+                    color: "rgba(130,160,200,.10)"
+                }
+            }
+        }
+    }
+
+});
+
+</script>
+
+</body>
+</html>

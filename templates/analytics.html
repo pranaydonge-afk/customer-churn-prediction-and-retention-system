@@ -1,0 +1,763 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChurnIQ | Retention Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg: #070d1a;
+    --sidebar: #0a1427;
+    --card: #101e35;
+    --blue: #2588ff;
+    --cyan: #29d9ff;
+    --text: #e8f2ff;
+    --muted: #8296b5;
+    --border: rgba(91,151,255,.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Inter, "Segoe UI", sans-serif;
+    background:
+        radial-gradient(circle at 75% 5%, #102a50 0, transparent 30%),
+        radial-gradient(circle at 10% 80%, #0a2141 0, transparent 28%),
+        var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.dashboard {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 245px;
+    background: rgba(8,17,34,.96);
+    border-right: 1px solid var(--border);
+    padding: 28px 18px;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 45px;
+}
+
+.logo span {
+    color: var(--cyan);
+}
+
+.logo small {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    margin-top: 5px;
+}
+
+.nav-label {
+    color: #617692;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin: 25px 10px 12px;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 14px;
+    border-radius: 11px;
+    margin-bottom: 7px;
+    color: var(--muted);
+    font-size: 13px;
+    transition: .25s;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    color: white;
+    background: linear-gradient(110deg,#1555a0,#12315a);
+    box-shadow: 0 5px 22px rgba(37,136,255,.12);
+}
+
+.nav-item .symbol {
+    font-size: 17px;
+}
+
+.sidebar-bottom {
+    position: absolute;
+    bottom: 25px;
+    left: 18px;
+    right: 18px;
+    background: #101e35;
+    border: 1px solid var(--border);
+    padding: 15px;
+    border-radius: 12px;
+}
+
+.sidebar-bottom p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+/* MAIN */
+
+.main {
+    width: calc(100% - 245px);
+    margin-left: 245px;
+    padding: 30px 35px 55px;
+    max-width: 1800px;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.topbar h1 {
+    font-size: 25px;
+}
+
+.topbar p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 7px;
+}
+
+.home-btn {
+    background: linear-gradient(110deg,#1675e8,#20b9e9);
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .3s;
+}
+
+.home-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 25px rgba(37,136,255,.35);
+}
+
+/* ERROR */
+
+.alert-err {
+    padding: 14px;
+    background: rgba(239,68,68,.12);
+    border: 1px solid rgba(239,68,68,.4);
+    border-radius: 12px;
+    color: #ffaaaa;
+    margin-bottom: 22px;
+}
+
+/* KPI CARDS */
+
+.section-heading {
+    font-size: 16px;
+    margin-bottom: 18px;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 17px;
+    margin-bottom: 25px;
+}
+
+.kpi-card {
+    background: linear-gradient(145deg,#132746,#0d1a30);
+    border: 1px solid var(--border);
+    padding: 22px;
+    border-radius: 16px;
+    transition: .3s;
+    position: relative;
+    overflow: hidden;
+    animation: slideUp .7s both;
+}
+
+.kpi-card:nth-child(2) { animation-delay: .1s; }
+.kpi-card:nth-child(3) { animation-delay: .2s; }
+.kpi-card:nth-child(4) { animation-delay: .3s; }
+
+.kpi-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(41,217,255,.45);
+    box-shadow: 0 10px 35px rgba(20,120,255,.13);
+}
+
+.kpi-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: rgba(37,136,255,.14);
+    border-radius: 11px;
+    color: var(--cyan);
+    font-size: 19px;
+}
+
+.kpi-card h3 {
+    font-size: 28px;
+    margin: 17px 0 6px;
+}
+
+.kpi-card p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.kpi-card .sub {
+    color: #62c9ff;
+    font-size: 11px;
+    margin-top: 14px;
+}
+
+/* CHARTS */
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.panel {
+    background: linear-gradient(145deg,#11213b,#0c192d);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    min-width: 0;
+    animation: fadeIn .9s ease both;
+}
+
+.panel-title {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.panel-subtitle {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.chart-box {
+    height: 260px;
+    margin-top: 22px;
+    position: relative;
+}
+
+/* INSIGHTS */
+
+.insight-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.insight {
+    background: linear-gradient(145deg,#132746,#0d1a30);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.insight h3 {
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.insight p {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+}
+
+.insight strong {
+    color: var(--cyan);
+}
+
+/* FOOTER */
+
+.footer {
+    text-align: center;
+    color: #526b8c;
+    font-size: 11px;
+    padding-top: 30px;
+}
+
+/* ANIMATIONS */
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+
+    .chart-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:760px) {
+    .sidebar {
+        display: none;
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 22px 15px;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .insight-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:430px) {
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            Churn<span>IQ.</span>
+            <small>RETENTION ANALYTICS</small>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <a href="/queue" class="nav-item">
+            <span class="symbol">▦</span>
+            Dashboard
+        </a>
+
+        <a href="/" class="nav-item">
+            <span class="symbol">◎</span>
+            Churn Prediction
+        </a>
+
+        <a href="/analytics" class="nav-item active">
+            <span class="symbol">◫</span>
+            Analytics
+        </a>
+
+        <div class="sidebar-bottom">
+            <strong style="font-size:12px;">Retention System</strong>
+            <p>Customer Intelligence Platform</p>
+            <p style="color:#29d9ff;">● Analytics Dashboard</p>
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <h1>Retention Analytics</h1>
+                <p>Historical customer retention and offer performance.</p>
+            </div>
+
+            <a href="/queue" class="home-btn">
+                ← Back to Dashboard
+            </a>
+        </header>
+
+        {% if error %}
+        <div class="alert-err">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <!-- KPI CARDS -->
+
+        <h2 class="section-heading">Performance Overview</h2>
+
+        <section class="kpi-grid">
+
+            <div class="kpi-card">
+                <div class="kpi-icon">♙</div>
+                <h3 class="counter" data-value="{{ stats.total_predictions }}">0</h3>
+                <p>Total Predictions</p>
+                <div class="sub">Customers evaluated</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon">☎</div>
+                <h3 class="counter" data-value="{{ stats.contacted_customers }}">0</h3>
+                <p>Contacted Customers</p>
+                <div class="sub">Retention outreach recorded</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon">✓</div>
+                <h3 class="counter" data-value="{{ stats.accepted_offers }}">0</h3>
+                <p>Accepted Offers</p>
+                <div class="sub">Customers accepting offers</div>
+            </div>
+
+            <div class="kpi-card">
+                <div class="kpi-icon">★</div>
+                <h3 class="counter" data-value="{{ stats.retained_customers }}">0</h3>
+                <p>Customers Retained</p>
+                <div class="sub">Confirmed 90-day retention</div>
+            </div>
+
+        </section>
+
+        <!-- RATE CARDS -->
+
+        <section class="insight-grid">
+
+            <div class="insight">
+                <h3>90-Day Retention Rate</h3>
+                <h2 style="font-size:32px;color:#29d9ff;margin-bottom:12px;">
+                    <span class="counter"
+                        data-value="{{ stats.retention_rate }}"
+                        data-decimals="2">0</span>%
+                </h2>
+                <p>
+                    Calculated from customers with a recorded 90-day outcome.
+                </p>
+            </div>
+
+            <div class="insight">
+                <h3>Offer Acceptance Rate</h3>
+                <h2 style="font-size:32px;color:#29d9ff;margin-bottom:12px;">
+                    <span class="counter"
+                        data-value="{{ stats.offer_acceptance_rate }}"
+                        data-decimals="2">0</span>%
+                </h2>
+                <p>
+                    Accepted offers divided by contacted customers.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- CHARTS -->
+
+        <section class="chart-grid">
+
+            <div class="panel">
+                <h3 class="panel-title">Customer Contact Overview</h3>
+                <p class="panel-subtitle">
+                    Comparison of evaluated and contacted customers
+                </p>
+
+                <div class="chart-box">
+                    <canvas id="contactChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3 class="panel-title">Monthly Contact Activity</h3>
+                <p class="panel-subtitle">
+                    Historical customer contact records
+                </p>
+
+                <div class="chart-box">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RETENTION INSIGHTS -->
+
+        <section class="panel">
+
+            <h3 class="panel-title">Retention Performance Insights</h3>
+
+            <p class="panel-subtitle">
+                Key measurements from your retention database
+            </p>
+
+            <div class="insight-grid" style="margin-top:20px;margin-bottom:0;">
+
+                <div class="insight">
+                    <h3>90-Day Outcome Coverage</h3>
+                    <p>
+                        <strong>{{ stats.known_90d_outcomes }}</strong>
+                        customers have a recorded 90-day outcome.
+                    </p>
+                </div>
+
+                <div class="insight">
+                    <h3>Customers Awaiting 90-Day Results</h3>
+                    <p>
+                        <strong>
+                            {{ stats.contacted_customers - stats.known_90d_outcomes
+                               if stats.contacted_customers > stats.known_90d_outcomes
+                               else 0 }}
+                        </strong>
+                        contacted customers have no recorded 90-day result.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <div class="footer">
+            ChurnIQ · Customer Churn Prediction & Retention System
+        </div>
+
+    </main>
+
+</div>
+
+<!-- CHART DATA -->
+
+<div
+    id="analyticsData"
+    data-total="{{ stats.total_predictions }}"
+    data-contacted="{{ stats.contacted_customers }}"
+    data-months='{{ monthly_data | tojson | forceescape }}'
+    hidden>
+</div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// Animated KPI numbers
+
+document.querySelectorAll(".counter").forEach(element => {
+
+    const target = Number(element.dataset.value || 0);
+    const decimals = Number(element.dataset.decimals || 0);
+    const duration = 1200;
+    const start = performance.now();
+
+    function animate(now) {
+
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = target * eased;
+
+        element.textContent = current.toLocaleString("en-IN", {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        });
+
+        if (progress < 1) {
+            requestAnimationFrame(animate);
+        }
+    }
+
+    requestAnimationFrame(animate);
+});
+
+
+// Read analytics data
+
+const analyticsData = document.getElementById("analyticsData");
+
+const total = Number(analyticsData.dataset.total || 0);
+const contacted = Number(analyticsData.dataset.contacted || 0);
+
+let monthlyData = [];
+
+try {
+    monthlyData = JSON.parse(analyticsData.dataset.months || "[]");
+} catch (error) {
+    console.error("Could not read monthly analytics data:", error);
+}
+
+
+// Chart defaults
+
+Chart.defaults.color = "#91a7c2";
+Chart.defaults.font.family = "Inter, Segoe UI, sans-serif";
+
+
+// Customer contact doughnut chart
+
+const notContacted = Math.max(0, total - contacted);
+
+new Chart(document.getElementById("contactChart"), {
+
+    type: "doughnut",
+
+    data: {
+        labels: [
+            "Not Contacted",
+            "Contacted"
+        ],
+
+        datasets: [{
+            data: [
+                notContacted,
+                contacted
+            ],
+
+            backgroundColor: [
+                "#34506f",
+                "#29d9ff"
+            ],
+
+            borderColor: "#101e35",
+            borderWidth: 4,
+            hoverOffset: 10
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "65%",
+
+        animation: {
+            duration: 1500,
+            animateRotate: true
+        },
+
+        plugins: {
+            legend: {
+                position: "bottom",
+
+                labels: {
+                    usePointStyle: true,
+                    padding: 17
+                }
+            }
+        }
+    }
+});
+
+
+// Monthly activity chart
+
+const monthLabels = monthlyData.map(item => item.month);
+
+const contactCounts = monthlyData.map(
+    item => Number(item.total_contacts || 0)
+);
+
+new Chart(document.getElementById("monthlyChart"), {
+
+    type: "line",
+
+    data: {
+        labels: monthLabels,
+
+        datasets: [{
+            label: "Customer Contacts",
+            data: contactCounts,
+
+            borderColor: "#29d9ff",
+            backgroundColor: "rgba(37,136,255,.13)",
+
+            fill: true,
+            tension: .4,
+            borderWidth: 3,
+
+            pointBackgroundColor: "#29d9ff",
+            pointRadius: 5,
+            pointHoverRadius: 8
+        }]
+    },
+
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        animation: {
+            duration: 1600,
+            easing: "easeOutQuart"
+        },
+
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+
+        scales: {
+            x: {
+                grid: {
+                    display: false
+                }
+            },
+
+            y: {
+                beginAtZero: true,
+
+                ticks: {
+                    precision: 0
+                },
+
+                grid: {
+                    color: "rgba(130,160,200,.10)"
+                }
+            }
+        }
+    }
+});
+
+</script>
+
+</body>
+</html>

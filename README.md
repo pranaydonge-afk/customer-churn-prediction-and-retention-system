@@ -225,7 +225,7 @@ The dataset is used for:
 
 ## Author
 
-**Pranay Donge**
+### Pranay Donge
 
 B.Tech Computer Science and Engineering | 2027
 
@@ -235,4 +235,4 @@ LinkedIn: [https://www.linkedin.com/in/pranay-donge-a8b13a31b](https://www.linke
 
 ---
 
-*This project was developed as part of my B.Tech Computer Science and Engineering academic work.*
+This project was developed as part of my B.Tech Computer Science and Engineering academic work.

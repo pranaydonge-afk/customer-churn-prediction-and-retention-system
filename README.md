@@ -1,10 +1,12 @@
-# Customer Churn Prediction System
+# Customer Churn Prediction and Retention System
 
 ## Project Overview
 
-The Customer Churn Prediction System is a Machine Learning project that predicts whether a telecom customer is likely to leave the company (churn) or continue using its services.
+The Customer Churn Prediction and Retention System is a Machine Learning project designed to predict whether a telecom customer is likely to leave the company and support customer retention through data-driven recommendations.
 
-The project uses customer information, data preprocessing, exploratory data analysis, and machine learning algorithms to predict customer churn.
+The system uses customer information, data preprocessing, exploratory data analysis, and machine learning algorithms to predict churn. Based on the prediction, the retention module identifies customer risk levels and recommends suitable retention actions.
+
+The project also provides a web-based interface built using Flask to manage predictions, retention activities, and analytics.
 
 ## Objectives
 
@@ -12,7 +14,11 @@ The project uses customer information, data preprocessing, exploratory data anal
 - Perform data cleaning and preprocessing.
 - Handle class imbalance using SMOTEENN.
 - Train and evaluate machine learning models.
-- Predict customer churn through a Flask web application.
+- Predict customer churn and calculate churn probability.
+- Classify customers into different churn risk levels.
+- Generate suitable customer retention recommendations.
+- Track customer outreach and retention outcomes.
+- Analyze retention activities through a dashboard.
 
 ## Technologies Used
 
@@ -23,13 +29,15 @@ The project uses customer information, data preprocessing, exploratory data anal
 - Imbalanced-learn (SMOTEENN)
 - Flask
 - HTML and CSS
+- JavaScript and Chart.js
+- MySQL
 
 ## Machine Learning Models
 
 - Decision Tree Classifier
 - Random Forest Classifier
 
-The final trained model is saved as `model.sav`.
+The final trained model is saved as `model.sav` and used by the Flask application for churn prediction.
 
 ## Project Workflow
 
@@ -41,7 +49,12 @@ The final trained model is saved as `model.sav`.
 6. Handle class imbalance using SMOTEENN.
 7. Train and evaluate machine learning models.
 8. Save the trained model.
-9. Use Flask to build a web interface for customer churn prediction.
+9. Build a Flask web application for customer churn prediction.
+10. Calculate customer churn risk levels.
+11. Generate retention recommendations based on prediction results.
+12. Store and manage retention activities using MySQL.
+13. Track customer outreach and retention outcomes.
+14. Display retention analytics through a dashboard.
 
 ## Project Structure
 
@@ -54,12 +67,16 @@ Customer-Churn-Prediction/
 ├── model_training.py
 ├── model.sav
 ├── app.py
+├── db.py
+├── retention.py
 ├── requirements.txt
 ├── .gitignore
 ├── README.md
 │
 └── templates/
-    └── home.html
+    ├── home.html
+    ├── queue.html
+    └── analytics.html
 ```
 
 ## Installation and Setup
@@ -94,19 +111,25 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 6. Run the EDA script
+### 6. Set up the MySQL database
 
-```bash
-python EDA.py
+Create the database:
+
+```sql
+CREATE DATABASE telco_retention;
 ```
 
-### 7. Train the machine learning model
+Configure your MySQL connection settings using environment variables:
 
-```bash
-python model_training.py
-```
+- `MYSQL_HOST`
+- `MYSQL_PORT`
+- `MYSQL_USER`
+- `MYSQL_PASSWORD`
+- `MYSQL_DB`
 
-### 8. Run the Flask application
+Use the database name `telco_retention` for `MYSQL_DB`.
+
+### 7. Run the Flask application
 
 ```bash
 python app.py
@@ -115,15 +138,34 @@ python app.py
 Open your browser and visit:
 
 ```text
-http://127.0.0.1:5000
+http://127.0.0.1:5000/
 ```
 
 ## Application Features
 
+### 1. Customer Churn Prediction
+
 - Customer information input form.
 - Machine learning-based churn prediction.
 - Churn probability display.
-- Interactive web interface.
+- Customer risk classification.
+
+### 2. Customer Retention System
+
+- High, Medium, and Low risk classification.
+- Customer retention recommendations.
+- Suggested retention actions and offers.
+- Estimated retention cost and expected savings.
+- Customer retention management queue.
+- Customer outreach and outcome tracking.
+
+### 3. Retention Analytics Dashboard
+
+- Total customer predictions.
+- Contacted customer statistics.
+- Accepted offers tracking.
+- Retained customer statistics.
+- Monthly retention activity visualization.
 
 ## Dataset
 
@@ -133,7 +175,8 @@ The project uses a telecom customer churn dataset containing customer demographi
 
 **Pranay Donge**
 
-GitHub: [https://github.com/pranaydonge-afk](https://github.com/pranaydonge-afk)
+- GitHub: https://github.com/pranaydonge-afk
+- LinkedIn: https://www.linkedin.com/in/pranay-donge-a8b13a31b
 
 ---
 
